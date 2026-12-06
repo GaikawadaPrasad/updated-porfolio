@@ -1,0 +1,258 @@
+@import "tailwindcss";
+
+:root {
+  --bg-deep: #090a0c;
+  --bg-page: #0e1013;
+  --bg-card: #14171c;
+  --bg-raised: #1c2027;
+  --border-subtle: rgba(242, 241, 237, 0.08);
+  --border-hover: rgba(242, 241, 237, 0.18);
+  --text-primary: #f2f1ed;
+  --text-secondary: #a8abb3;
+  --text-muted: #8c9099;
+  --accent: #e59a3c;
+  --accent-ink: #f0ad54;
+  --accent-on: #0b0c0e;
+  --status-ok: #34d399;
+  --status-warn: #f0ad54;
+
+  --font-display: 'Syne', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.5;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :where(a[href], button, input, textarea, select, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 3px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Visually hidden utility keeping focusable skip links visible */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Native <dialog> modal scroll containment & backdrop */
+dialog:modal {
+  overscroll-behavior: contain;
+  background: transparent;
+  border: none;
+  padding: 0;
+  max-width: min(960px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  color: var(--text-primary);
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(9, 10, 12, 0.78);
+  backdrop-filter: blur(4px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: dialog-enter 220ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  }
+
+  @keyframes dialog-enter {
+    from {
+      opacity: 0;
+      transform: scale(0.97) translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+}
+
+/* 3D Product Flip stage */
+.flip-scene {
+  perspective: 1200px;
+}
+
+.flip-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 480ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.flip-card[data-flipped='true'] {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-face--back {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-card {
+    transition: none;
+  }
+  .flip-card[data-flipped='true'] {
+    transform: none;
+  }
+}
+
+/* Remove duplicate browser-native search cancel icon (custom button provided) */
+input[type='search']::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Hide scrollbars cleanly where edge-scrolling is optional */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Genie Scroll compression/expansion on Archive cards (compositor-only) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes genie-enter {
+      from {
+        transform: scale(0.94) translateY(18px);
+        opacity: 0.6;
+      }
+      to {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes genie-exit {
+      from {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+      }
+      to {
+        transform: scale(0.95) translateY(-10px);
+        opacity: 0.72;
+      }
+    }
+
+    .genie-card {
+      animation:
+        genie-enter auto linear backwards,
+        genie-exit auto linear forwards;
+      animation-timeline: view();
+      animation-range: entry, exit;
+    }
+  }
+}
+
+/* Clip-path image reveal */
+.clip-reveal {
+  clip-path: inset(0 0 0 0 round 12px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes clip-reveal-in {
+    from {
+      clip-path: inset(0 0 14% 0 round 12px);
+      opacity: 0.7;
+    }
+    to {
+      clip-path: inset(0 0 0 0 round 12px);
+      opacity: 1;
+    }
+  }
+
+  .clip-reveal-animate {
+    animation: clip-reveal-in 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+}
+
+/* Pause-all decorative animation & transition class for WCAG 2.2.2 user control */
+[data-motion-paused='true'] .genie-card,
+[data-motion-paused='true'] .clip-reveal-animate,
+[data-motion-paused='true'] .animate-pulse {
+  animation: none !important;
+}
+
+[data-motion-paused='true'] .flip-card {
+  transition: none !important;
+}
+
+/* Subtle surface grid texture (drafting hairline, zero neon) */
+.workbench-grid {
+  background-image:
+    linear-gradient(to right, rgba(242, 241, 237, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(242, 241, 237, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Custom subtle scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(242, 241, 237, 0.16) transparent;
+}
